@@ -9,6 +9,9 @@ project uses [Semantic Versioning](https://semver.org/) (see
 ## [Unreleased]
 
 ### Changed
+- ADSB_Test Y601 (32 kHz) moved into the space cleared round it (R605/R607/C607 now in the y = 82 row, R605 at 53 mm so it does not short R607; C1001 to x = 193) and turned to 0 deg with C605/C606/R601 re-placed: XTAL32_P/N now 10.5 + 17.9 mm of track (was 8.9 + 22.1). Critical routing re-run; DRC clean apart from silkscreen and the old USB-C hole warnings.
+
+### Changed
 - ADSB_Test: POWER (SW401) and SLEEP/WAKE (SW603) moved from the top edge to the bottom edge (new `EDGE_BOTTOM` in gen_pcb.py, dump_placement.py knows it): next to BOOT/RESET and much closer to the bucks' PWR_EN and the module's GPIO12. BT301, D301, D303, R306, R701, C701, TP701 moved out of their way.
 - Y801 (25 MHz) turned 180 deg with C808/C809 re-placed: ETH_XI/XO now 16.7 mm of track (was 24.6). Y601 (32 kHz) left as it is: every other rotation and nearby spot routed longer (module pins 16/88 are 17 mm apart).
 - Router honours a pad's own clearance when it is larger than the net class's.
