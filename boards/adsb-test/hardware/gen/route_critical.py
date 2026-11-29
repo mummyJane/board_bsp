@@ -34,7 +34,7 @@ XTAL_W = 0.2
 PWR_HI_W = 0.8
 # power order: switch nodes, then each stage's input before its output (an output routed first walls the input in);
 # PWR_HI nets not listed go last, shortest first
-PWR_ORDER = ["BL_SW", "B5V_SW", "B3V3_SW", "CHG_SW1", "CHG_SW2", "AVDD_SW", "CHG_PMID", "VSYS_CHG", "VBAT_CHG",
+PWR_ORDER = ["BL_SW", "B5V_SW", "B3V3_SW", "CHG_PMID", "CHG_SW1", "CHG_SW2", "AVDD_SW", "VSYS_CHG", "VBAT_CHG",
              "VSYS", "VBUS_USER_RAW", "VBUS_USER", "VBUS_CHG", "BAT_PACK", "3V3_BUCK", "5V"]
 PWR_HI_NECK = 3.0          # mm round each pad where a power track may neck down
 CLEARANCE = 0.2

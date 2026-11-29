@@ -9,6 +9,9 @@ project uses [Semantic Versioning](https://semver.org/) (see
 ## [Unreleased]
 
 ### Changed
+- ADSB_Test charger (U301) re-laid out in rows round the IC (L301 6.7 mm from SW, bootstrap/VBUS caps beside it, PMID and VSYS cap columns either side, TPs and PROG/CE/TS resistors moved out, PM1 block shifted left), then the critical caps swapped into the inner ring: C308 (PMID 100 nF) and C315 (SYS 100 nF) 3.1 mm from their pins (were 8.2/8.5), C309 (REGN) 2.3 mm (was 7.7); bootstrap caps C301/C302 and VBUS cap C304 moved out to 6.6-7.3 mm (C303 stays at 3.3). route_critical.py routes CHG_PMID before the charger switch nodes. Now routed: CHG_SW1, CHG_SW2, VSYS_CHG, VBAT_CHG (were partly left for hand routing); left: CHG_PMID into U301.29 (a 3 mm stub to C308).
+
+### Changed
 - ADSB_Test Y601 (32 kHz) moved into the space cleared round it (R605/R607/C607 now in the y = 82 row, R605 at 53 mm so it does not short R607; C1001 to x = 193) and turned to 0 deg with C605/C606/R601 re-placed: XTAL32_P/N now 10.5 + 17.9 mm of track (was 8.9 + 22.1). Critical routing re-run; DRC clean apart from silkscreen and the old USB-C hole warnings.
 
 ### Changed
