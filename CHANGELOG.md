@@ -9,6 +9,9 @@ project uses [Semantic Versioning](https://semver.org/) (see
 ## [Unreleased]
 
 ### Changed
+- ADSB_Test charger: C308 (PMID 100 nF) and C301 (bootstrap 47 nF) swapped back: C301 3.2 mm from BTST1, C308 8.2 mm from PMID pin 29. CHG_SW1 now 7.2 mm of track (was 16.6); charger nets re-routed, DRC clean.
+
+### Changed
 - ADSB_Test charger (U301) re-laid out in rows round the IC (L301 6.7 mm from SW, bootstrap/VBUS caps beside it, PMID and VSYS cap columns either side, TPs and PROG/CE/TS resistors moved out, PM1 block shifted left), then the critical caps swapped into the inner ring: C308 (PMID 100 nF) and C315 (SYS 100 nF) 3.1 mm from their pins (were 8.2/8.5), C309 (REGN) 2.3 mm (was 7.7); bootstrap caps C301/C302 and VBUS cap C304 moved out to 6.6-7.3 mm (C303 stays at 3.3). route_critical.py routes CHG_PMID before the charger switch nodes. Now routed: CHG_SW1, CHG_SW2, VSYS_CHG, VBAT_CHG (were partly left for hand routing); left: CHG_PMID into U301.29 (a 3 mm stub to C308).
 
 ### Changed
