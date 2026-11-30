@@ -8,6 +8,12 @@ project uses [Semantic Versioning](https://semver.org/) (see
 
 ## [Unreleased]
 
+### Added
+- ADSB_Test `hardware/gen/placecheck.py`: read-only placement report (decoupling distance, switcher inductor/bulk caps, crystals, ESD, battery area, hand-solder courtyard spacing).
+
+### Changed
+- ADSB_Test placement fixes from the report: display charge pumps (C1306/C1310, D1302/D1304, C1307/C1311) moved from x 77-84 to beside L1301 (AVDD_SW caps 46 mm -> 3.7/4.9 mm); C1322 (touch 3V3) to J1302 pin 2 (46 -> 2.7 mm); C318 (CHG_SDRV) 16 -> 10.5 mm; C305 (PMID 10 uF) 7.4 -> 6.4 mm. AVDD_SW, CHG_PMID and VSYS re-routed; DRC clean apart from silkscreen and the old USB-C hole warnings.
+
 ### Changed
 - ADSB_Test charger: C308 (PMID 100 nF) and C301 (bootstrap 47 nF) swapped back: C301 3.2 mm from BTST1, C308 8.2 mm from PMID pin 29. CHG_SW1 now 7.2 mm of track (was 16.6); charger nets re-routed, DRC clean.
 
