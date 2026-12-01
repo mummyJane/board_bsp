@@ -14,7 +14,8 @@ Then zones are refilled and the board saved; run DRC afterwards.
 
 Options: net names (bridge only those), --dry-run, --drc=report.json (first delete the tracks/vias a kicad-cli DRC
 report flags), --lane="x0,y0,x1,y1;..." (page mm: keep B.Cu and vias out of these rects, e.g. a diff-pair lane
-that is routed by hand; the bridge router may still cross under it on In1/F.Cu).
+that is routed by hand; the bridge router may still cross under it on In1/F.Cu), --pcb=other.kicad_pcb,
+--layers=B.Cu,In2.Cu,In3.Cu,F.Cu (routing layers, B.Cu first) and --planes=In1.Cu,In4.Cu for a 6-layer copy.
 """
 import heapq
 import math
@@ -36,7 +37,9 @@ WIDTH = {"PWR_HI": [0.8, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15], "PWR": [0.3, 0.25
 BRIDGE_W = {"PWR_HI": [0.8, 0.5, 0.3, 0.15], "PWR": [0.3, 0.15], "RF_50R": [], "Default": [0.15]}
 CLEAR, EDGE, VIA, VIA_COST = 0.15, 0.5, (0.6, 0.3), 12.0
 MARGIN = 0.01        # routed with CLEAR + MARGIN so grid rounding stays inside the rule
-LAYERS = ["B.Cu", "In1.Cu", "F.Cu"]
+LAYERS = ["B.Cu", "In1.Cu", "F.Cu"]   # routing layers, B.Cu first (--layers=)
+PLANES = ["In2.Cu"]                   # plane layers: a via touching them counts as connected (--planes=)
+PCB = g.PCB                           # --pcb=
 SCRIPT_GROUPS = ("ROUTED_BY_SCRIPT",)
 NEW_GROUP = "BRIDGED_BY_SCRIPT"
 
@@ -66,7 +69,7 @@ def tseg(t):
 
 class Board:
     def __init__(self):
-        self.b = pcbnew.LoadBoard(str(g.PCB))
+        self.b = pcbnew.LoadBoard(str(PCB))
         self.lid = {n: self.b.GetLayerID(n) for n in LAYERS}
         self.protected = set()
         for G in self.b.Groups():
@@ -160,7 +163,7 @@ def clean(B):
             if t.Type() != pcbnew.PCB_VIA_T or t.GetNetname() in ("GND", ""):
                 continue
             x, y = TM(t.GetPosition().x), TM(t.GetPosition().y)
-            if sum(B.touches(t.GetNetname(), B.b.GetLayerID(L), x, y, skip=t) for L in LAYERS + ["In2.Cu"]) < 2:
+            if sum(B.touches(t.GetNetname(), B.b.GetLayerID(L), x, y, skip=t) for L in LAYERS + PLANES) < 2:
                 gone.append(t)
         B.delete(gone)
         nv += len(gone)
@@ -262,7 +265,7 @@ def islands(B, net):
             return [(TM(c.x), TM(c.y), L) for L in LAYERS if it.IsOnLayer(B.lid[L])]
         if it.Type() == pcbnew.PCB_VIA_T:
             c = it.GetPosition()
-            return [(TM(c.x), TM(c.y), L) for L in LAYERS + ["In2.Cu"]]
+            return [(TM(c.x), TM(c.y), L) for L in LAYERS + PLANES]
         if isinstance(it, pcbnew.ZONE):
             return []
         s = tseg(it)
@@ -464,7 +467,7 @@ def bridge_pair(B, net, A, Bi, widths, margin=6.0, rip=False):
     viafree = ~vblk & ~own_pads
     for w in widths:
         free, pen = [], []
-        for k in range(3):
+        for k in range(len(LAYERS)):
             blk = rt.blocked(win, obs[k] + keep + (lane if k == 0 else []), CLEAR + MARGIN, w / 2) | \
                 rt.board_edge_block(win, B.box, EDGE + w / 2)
             free.append(~blk)            # own copper too: a track along a pin edge must still clear its neighbours
@@ -611,7 +614,15 @@ def drc_rip(B, path):
 
 
 def main():
+    global PCB, LAYERS, PLANES
     dry = "--dry-run" in sys.argv
+    opt = {a.split("=", 1)[0]: a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--") and "=" in a}
+    if "--pcb" in opt:
+        PCB = Path(opt["--pcb"]).resolve()
+    if "--layers" in opt:
+        LAYERS = opt["--layers"].split(",")
+    if "--planes" in opt:
+        PLANES = opt["--planes"].split(",")
     only = {a for a in sys.argv[1:] if not a.startswith("--")}
     B = Board()
     B.index()
@@ -636,11 +647,11 @@ def main():
     if dry:
         print("dry run: not saved")
         return
-    pro = g.PCB.with_suffix(".kicad_pro")
+    pro = PCB.with_suffix(".kicad_pro")
     keep = pro.read_text(encoding="utf-8")
-    pcbnew.SaveBoard(str(g.PCB), B.b)
+    pcbnew.SaveBoard(str(PCB), B.b)
     pro.write_text(keep, encoding="utf-8", newline="\n")
-    print("saved", g.PCB.name)
+    print("saved", PCB)
 
 
 if __name__ == "__main__":
