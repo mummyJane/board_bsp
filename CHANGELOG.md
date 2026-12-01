@@ -9,6 +9,7 @@ project uses [Semantic Versioning](https://semver.org/) (see
 ## [Unreleased]
 
 ### Added
+- ADSB_Test `hardware/gen/via_hops.py`: finds via hops (down a via, a short run on another layer, back up to B.Cu), says whether a straight B.Cu track would have fitted, lists crystal nets with vias; `--rip [--skip=]` removes them for re-routing.
 - ADSB_Test 6-layer trial: `hardware/gen/make_6layer.py` copies the project to `hardware/kicad-6layer/` (library tables point back at `../kicad/lib`) and converts the board to PCBWay's 6-layer standard stack-up (F.Cu / In1 GND / In2 signals (old In1) / In3 signals (new) / In4 GND (old In2 plane) / B.Cu), with outer-layer impedance widths for the 0.1195 mm 2116 prepreg (USB 90R 0.16/0.15, MIPI/Ethernet 100R 0.15/0.20, RF 0.23). The 4-layer board stays as it is (also on branch `backup/4layer-2026-12-01`).
 - make_6layer.py `--rip`: the 6-layer copy is ready for a fresh Freerouting run (5383 autorouted tracks/vias removed; ground, ROUTED_BY_SCRIPT and AUTO_ groups kept; 499 connections open). In1/In4 typed as power (plane) layers and In2/In3 as signal (the first copy still had In2 as the plane layer).
 - tidy_routing.py: `--pcb=`, `--layers=`, `--planes=` to run on another board / layer set.
@@ -26,6 +27,7 @@ project uses [Semantic Versioning](https://semver.org/) (see
 - gen_netclasses.py: U501, U502, J1702, SW401 and U301 ground pads may connect with one thermal spoke.
 
 ### Fixed
+- ADSB_Test board: via hops 39 -> 16. The charger nets (CHG_SW1 switch node, CHG_REGN, CHG_BATP), 3V3, 3V3_ETH, ETH_AVDD, RP_TX/RX, PD_VREG27 and others re-joined on B.Cu with the higher via cost; left: 3V3_DEV (joins through its In1 fill islands; re-routing broke it), CHG_PMID (only way past U301), and hops whose straight path is blocked. Open connections unchanged (63), DRC no errors. No crystal net has a via.
 - ADSB_Test Ethernet: ETH_XO / ETH_XI ran from U801 down a via and back up (the bridge router's join after the crystal move); now routed by route_critical.py on B.Cu, 0.2 mm, no vias, locked. ETH_AVDD / LED1 / 1V2 re-bridged; ETH_LED2 left for hand routing.
 - tidy_routing.py: via cost 12 -> 40 grid cells (1.2 -> 4 mm), so it no longer drops through a via pair to save a millimetre on B.Cu.
 - router.py `blocked()`: a track obstacle's half width overwrote the routed track's half width, so every later obstacle was grown by the wrong amount (over-blocking; route_critical.py left nets unrouted it could have routed).
