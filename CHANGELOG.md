@@ -10,6 +10,7 @@ project uses [Semantic Versioning](https://semver.org/) (see
 
 ### Added
 - ADSB_Test 6-layer trial: `hardware/gen/make_6layer.py` copies the project to `hardware/kicad-6layer/` (library tables point back at `../kicad/lib`) and converts the board to PCBWay's 6-layer standard stack-up (F.Cu / In1 GND / In2 signals (old In1) / In3 signals (new) / In4 GND (old In2 plane) / B.Cu), with outer-layer impedance widths for the 0.1195 mm 2116 prepreg (USB 90R 0.16/0.15, MIPI/Ethernet 100R 0.15/0.20, RF 0.23). The 4-layer board stays as it is (also on branch `backup/4layer-2026-12-01`).
+- make_6layer.py `--rip`: the 6-layer copy is ready for a fresh Freerouting run (5383 autorouted tracks/vias removed; ground, ROUTED_BY_SCRIPT and AUTO_ groups kept; 499 connections open). In1/In4 typed as power (plane) layers and In2/In3 as signal (the first copy still had In2 as the plane layer).
 - tidy_routing.py: `--pcb=`, `--layers=`, `--planes=` to run on another board / layer set.
 - ADSB_Test `hardware/gen/tidy_routing.py`: clean-up after a Freerouting import (rip up autorouted diff pairs / edge-clearance copper / dangling vias and stubs, widen power tracks, join copper islands with a 3-layer rip-up-and-retry bridge router, `--drc=` to clear what a DRC report flags).
 

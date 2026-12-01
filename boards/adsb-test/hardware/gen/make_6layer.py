@@ -19,6 +19,8 @@ Stack-up: PCBWay 6-layer standard #1 (1.6 mm): 2116 prepreg 0.1195 mm (Dk 4.45) 
 table; confirm with PCBWay before ordering). Outer-layer impedance widths from tools/impedance.py --h 0.1195 --er 4.45:
 USB 90R 0.16/0.15, MIPI/Ethernet 100R 0.15/0.20, RF 50R CPWG 0.23 with 0.20 gap.
 Then: tidy_routing.py --pcb=<copy> --layers=B.Cu,In2.Cu,In3.Cu,F.Cu --planes=In1.Cu,In4.Cu
+--rip: also delete the autorouted copper (keeps ground, ROUTED_BY_SCRIPT and AUTO_ groups) for a fresh Freerouting
+run on the 6 layers. In1/In4 are typed as power layers so the Specctra export hands them to Freerouting as planes.
 """
 import json
 import re
@@ -92,6 +94,10 @@ def remap(b):
                 if z.GetZoneName().endswith(("_In1", "PLANE")):
                     z.SetZoneName(z.GetZoneName().replace("_In1", "_In2") if "_In1" in z.GetZoneName()
                                   else z.GetZoneName() + "_In4")
+    # layer types follow the new roles (the export tells Freerouting which layers are planes)
+    for n, t in (("In1.Cu", pcbnew.LT_POWER), ("In2.Cu", pcbnew.LT_SIGNAL), ("In3.Cu", pcbnew.LT_SIGNAL),
+                 ("In4.Cu", pcbnew.LT_POWER)):
+        b.SetLayerType(L[n], t)
     plane = next(z for z in b.Zones() if z.GetZoneName().startswith("AUTO_GND_PLANE"))
     o = plane.Outline().COutline(0)
     pts = [(pcbnew.ToMM(o.CPoint(i).x), pcbnew.ToMM(o.CPoint(i).y)) for i in range(o.PointCount())]
@@ -126,11 +132,26 @@ def patch_pro(pro):
     pro.write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def rip_autorouted(b):
+    """For a fresh Freerouting run: delete every track / via that is not ground, not in ROUTED_BY_SCRIPT (RF, crystal,
+    PWR_HI, Ethernet ETH_AVDD) and not in an AUTO_ group from gen_pcb.py (island vias)."""
+    keep = set()
+    for G in b.Groups():
+        if G.GetName() == "ROUTED_BY_SCRIPT" or G.GetName().startswith("AUTO_"):
+            keep |= {i.m_Uuid.AsString() for i in G.GetItems()}
+    gone = [t for t in b.GetTracks() if t.GetNetname() != "GND" and t.m_Uuid.AsString() not in keep]
+    for t in gone:
+        b.Delete(t)
+    print(f"ripped {len(gone)} autorouted tracks/vias (kept ground, ROUTED_BY_SCRIPT and AUTO_ groups)")
+
+
 def main():
     copy_project()
     pcb, pro = DST / "ADSB_Test.kicad_pcb", DST / "ADSB_Test.kicad_pro"
     b = pcbnew.LoadBoard(str(pcb))
     remap(b)
+    if "--rip" in sys.argv:
+        rip_autorouted(b)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     keep = pro.read_bytes()
     pcbnew.SaveBoard(str(pcb), b)
