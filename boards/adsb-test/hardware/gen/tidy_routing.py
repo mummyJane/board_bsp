@@ -11,6 +11,10 @@ Close KiCad first (or reload without saving afterwards). Items in ROUTED_BY_SCRI
 3. Bridge: per net, copper islands are joined by a 3-layer grid router (B.Cu, In1.Cu, F.Cu; In2 stays a plane)
    that may add vias. New items go in the group BRIDGED_BY_SCRIPT. Ground is left to the fills and fan-out vias.
 Then zones are refilled and the board saved; run DRC afterwards.
+
+Options: net names (bridge only those), --dry-run, --drc=report.json (first delete the tracks/vias a kicad-cli DRC
+report flags), --lane="x0,y0,x1,y1;..." (page mm: keep B.Cu and vias out of these rects, e.g. a diff-pair lane
+that is routed by hand; the bridge router may still cross under it on In1/F.Cu).
 """
 import heapq
 import math
@@ -70,6 +74,7 @@ class Board:
                 self.protected |= {i.m_Uuid.AsString() for i in G.GetItems()}
         self.box = (g.OX, g.OY, g.OX + g.W, g.OY + g.H)
         self.keep = g.board_keepouts()                # slots (+0.5 already) and corner holes
+        self.lane = []                                # --lane= rects: B.Cu and vias kept free (hand-routed pairs)
         self.pads = [p for f in self.b.GetFootprints() for p in f.Pads()]
         self.group = next((G for G in self.b.Groups() if G.GetName() == NEW_GROUP), None)
         if self.group is None:
@@ -444,6 +449,9 @@ def bridge_pair(B, net, A, Bi, widths, margin=6.0, rip=False):
     own_vias = [("circle", (TM(t.GetPosition().x), TM(t.GetPosition().y), VIA[0] / 2))
                 for t in B.tracks_by_net.get(net, []) if t.Type() == pcbnew.PCB_VIA_T]
     vblk |= rt.blocked(win, own_vias, 0.15, VIA[0] / 2)
+    lane = [("rect", k, 0.0) for k in B.lane]
+    if lane:
+        vblk |= rt.blocked(win, lane, CLEAR + MARGIN, VIA[0] / 2)
     vsoft = np.zeros_like(vblk)
     for o, so in zip(obs, sobs):
         vblk |= rt.blocked(win, o, CLEAR + MARGIN, VIA[0] / 2)
@@ -457,7 +465,8 @@ def bridge_pair(B, net, A, Bi, widths, margin=6.0, rip=False):
     for w in widths:
         free, pen = [], []
         for k in range(3):
-            blk = rt.blocked(win, obs[k] + keep, CLEAR + MARGIN, w / 2) | rt.board_edge_block(win, B.box, EDGE + w / 2)
+            blk = rt.blocked(win, obs[k] + keep + (lane if k == 0 else []), CLEAR + MARGIN, w / 2) | \
+                rt.board_edge_block(win, B.box, EDGE + w / 2)
             free.append(~blk)            # own copper too: a track along a pin edge must still clear its neighbours
             if rip:
                 pen.append(np.where(rt.blocked(win, sobs[k], CLEAR, w / 2) & ~own[k], 25.0, 0.0))
@@ -607,6 +616,8 @@ def main():
     B = Board()
     B.index()
     drc = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--drc=")), None)
+    lane = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--lane=")), "")
+    B.lane = [tuple(map(float, r.split(","))) for r in lane.split(";") if r.strip()]
     if drc:
         drc_rip(B, drc)
     if not only:
