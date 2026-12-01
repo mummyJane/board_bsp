@@ -144,11 +144,11 @@ for i, n in enumerate(("ETH_TX_P", "ETH_TX_N", "ETH_RX_P", "ETH_RX_N")):
 C(s, "C810", "22nF", (304.8, 63.5), "ETH_AVDD")              # transformer centre taps
 j = s.add("Connector:RJ45_Hanrun_HR911105A_Horizontal", "J801", "HR911105A", (330.2, 127.0),
           props={"Check": "LED pins 9-12 polarity against the HR911105A drawing before layout"})
-s.connect(j, "1", "ETH_TX_P")
-s.connect(j, "2", "ETH_TX_N")
-# RX polarity swapped at the jack on purpose: pin 6 is the top pin on the board, so this removes the P/N crossover
-# between U801 and J801. 100BASE-TX (MLT-3) does not care about polarity; 10BASE-T is fixed by the LAN8720A's
+# TX and RX polarity swapped at the jack on purpose (pins 2 and 6 are the upper pin of their pair on the board), so
+# the pairs reach J801 without a P/N crossover. 100BASE-TX (MLT-3) does not care about polarity; 10BASE-T is fixed by the LAN8720A's
 # automatic polarity correction.
+s.connect(j, "1", "ETH_TX_N")
+s.connect(j, "2", "ETH_TX_P")
 s.connect(j, "3", "ETH_RX_N")
 s.connect(j, "6", "ETH_RX_P")
 s.connect(j, ["4", "5"], "ETH_AVDD")
