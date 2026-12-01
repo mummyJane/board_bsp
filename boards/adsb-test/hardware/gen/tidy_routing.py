@@ -35,7 +35,7 @@ FM, TM = pcbnew.FromMM, pcbnew.ToMM
 PAIR_CLASSES = {"USB_90R", "MIPI_100R", "ETH_100R"}
 WIDTH = {"PWR_HI": [0.8, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15], "PWR": [0.3, 0.25, 0.2, 0.15]}
 BRIDGE_W = {"PWR_HI": [0.8, 0.5, 0.3, 0.15], "PWR": [0.3, 0.15], "RF_50R": [], "Default": [0.15]}
-CLEAR, EDGE, VIA, VIA_COST = 0.15, 0.5, (0.6, 0.3), 12.0
+CLEAR, EDGE, VIA, VIA_COST = 0.15, 0.5, (0.6, 0.3), 40.0   # via cost in 0.1 mm grid cells: a via pair must save ~8 mm
 MARGIN = 0.01        # routed with CLEAR + MARGIN so grid rounding stays inside the rule
 LAYERS = ["B.Cu", "In1.Cu", "F.Cu"]   # routing layers, B.Cu first (--layers=)
 PLANES = ["In2.Cu"]                   # plane layers: a via touching them counts as connected (--planes=)

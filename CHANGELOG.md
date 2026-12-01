@@ -26,6 +26,8 @@ project uses [Semantic Versioning](https://semver.org/) (see
 - gen_netclasses.py: U501, U502, J1702, SW401 and U301 ground pads may connect with one thermal spoke.
 
 ### Fixed
+- ADSB_Test Ethernet: ETH_XO / ETH_XI ran from U801 down a via and back up (the bridge router's join after the crystal move); now routed by route_critical.py on B.Cu, 0.2 mm, no vias, locked. ETH_AVDD / LED1 / 1V2 re-bridged; ETH_LED2 left for hand routing.
+- tidy_routing.py: via cost 12 -> 40 grid cells (1.2 -> 4 mm), so it no longer drops through a via pair to save a millimetre on B.Cu.
 - router.py `blocked()`: a track obstacle's half width overwrote the routed track's half width, so every later obstacle was grown by the wrong amount (over-blocking; route_critical.py left nets unrouted it could have routed).
 
 ### Added
