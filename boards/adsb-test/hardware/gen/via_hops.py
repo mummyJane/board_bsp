@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Find via 'hops' on a board (KiCad's Python): a net goes down a via, runs a short way on another layer and comes
+r"""Find via 'hops' on a board (KiCad's Python): a net goes down a via, runs a short way on another layer and comes
 back up to B.Cu. Says whether a straight B.Cu track between the two vias would have been clear, and lists the
 crystal nets that have any via.
 
-    & "C:\Program Files\KiCad.0in\python.exe" boards/adsb-test/hardware/gen/via_hops.py BOARD [max_mm]
+    & "C:\Program Files\KiCad\10.0\bin\python.exe" boards/adsb-test/hardware/gen/via_hops.py BOARD [max_mm]
           [--rip [--skip=NET,...]]
 
 --rip deletes each hop (its tracks and both vias) and saves; then re-join those nets with
