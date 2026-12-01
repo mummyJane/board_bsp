@@ -9,6 +9,16 @@ project uses [Semantic Versioning](https://semver.org/) (see
 ## [Unreleased]
 
 ### Added
+- ADSB_Test `hardware/gen/tidy_routing.py`: clean-up after a Freerouting import (rip up autorouted diff pairs / edge-clearance copper / dangling vias and stubs, widen power tracks, join copper islands with a 3-layer rip-up-and-retry bridge router, `--drc=` to clear what a DRC report flags).
+
+### Changed
+- ADSB_Test board: Freerouting result of 30 Nov imported (backup on branch `backup/freerouting-2026-11-30`) and tidied: 428 diff-pair items ripped up for hand routing with the diff-pair router, power necks widened (0.127 mm VSYS/VBUS/PWR tracks), PD_VREG12/27 and CHG_PD_INT at U201 freed (a thin VBUS_USER_RAW detour walled them in), 29 -> 10 open non-pair nets. DRC: no clearance, width, edge or thermal errors; left: 3 tiny dangling stubs, the old USB-C hole warnings, silkscreen.
+- gen_netclasses.py: U501, U502, J1702, SW401 and U301 ground pads may connect with one thermal spoke.
+
+### Fixed
+- router.py `blocked()`: a track obstacle's half width overwrote the routed track's half width, so every later obstacle was grown by the wrong amount (over-blocking; route_critical.py left nets unrouted it could have routed).
+
+### Added
 - ADSB_Test `hardware/gen/placecheck.py`: read-only placement report (decoupling distance, switcher inductor/bulk caps, crystals, ESD, battery area, hand-solder courtyard spacing).
 
 ### Changed

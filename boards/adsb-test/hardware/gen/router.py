@@ -95,8 +95,8 @@ def blocked(win, obs, clear, hw):
             X, Y = win.X[i0:i1][None, :], win.Y[j0:j1][:, None]
             m[j0:j1, i0:i1] |= (X - cx) ** 2 + (Y - cy) ** 2 < R * R
         else:
-            ax, ay, bx, by, hw = g
-            R = hw + grow
+            ax, ay, bx, by, shw = g                       # shw: the obstacle track's half width
+            R = shw + grow
             i0, i1, j0, j1 = win.sl(min(ax, bx) - R, min(ay, by) - R, max(ax, bx) + R, max(ay, by) + R)
             if i0 >= i1 or j0 >= j1:
                 continue

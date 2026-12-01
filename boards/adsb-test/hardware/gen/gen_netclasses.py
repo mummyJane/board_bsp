@@ -96,10 +96,11 @@ DRU = """(version 1)
   (constraint track_width (min 0.15mm) (opt 0.8mm)))
 
 # Ground pads boxed in by neighbours (USB-C end pins; plated holes in the exposed pads of U1101 / U1401; U1003.11,
-# U201.22 between fan-out vias): one
-# thermal spoke is enough, the pad is also tied to ground through the shell / its own exposed pad.
+# U201.22 between fan-out vias; U501 / U502 pin 3 with their fan-out via; U301.11 beside its exposed pad; through-hole pins of J1702 / SW401, which
+# also reach the In2 plane): one
+# thermal spoke is enough, the pad is also tied to ground through the shell / its own exposed pad / a via.
 (rule "Tight ground pads: one spoke"
-  (condition "A.memberOfFootprint('J901') || A.memberOfFootprint('J1001') || A.memberOfFootprint('U1101') || A.memberOfFootprint('U1401') || A.memberOfFootprint('U1003') || A.memberOfFootprint('U201')")
+  (condition "A.memberOfFootprint('J901') || A.memberOfFootprint('J1001') || A.memberOfFootprint('U1101') || A.memberOfFootprint('U1401') || A.memberOfFootprint('U1003') || A.memberOfFootprint('U201') || A.memberOfFootprint('U501') || A.memberOfFootprint('U502') || A.memberOfFootprint('J1702') || A.memberOfFootprint('SW401') || A.memberOfFootprint('U301')")
   (constraint min_resolved_spokes 1))
 
 # Edge-mount RP-SMA J602: Molex's pads run to the board edge; ours stop 0.25 mm short (PCBWay pull-back)
