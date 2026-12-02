@@ -16,6 +16,7 @@ project uses [Semantic Versioning](https://semver.org/) (see
 - ADSB_Test `hardware/gen/tidy_routing.py`: clean-up after a Freerouting import (rip up autorouted diff pairs / edge-clearance copper / dangling vias and stubs, widen power tracks, join copper islands with a 3-layer rip-up-and-retry bridge router, `--drc=` to clear what a DRC report flags).
 
 ### Changed
+- ADSB_Test 6-layer trial: Freerouting 2.6.0 result imported (best of 5 strategies, "direct-first", after ~22 h). DRC: 10 unconnected (4-layer board: 63), 758 signal vias (4-layer 788), F.Cu nearly unused (232 mm); new issues to clean up: 29 PWR_HI tracks at 0.127 mm, 14 edge-clearance, 7 dangling vias, USB/DSI skew.
 - ADSB_Test 6-layer trial copy rebuilt from the fixed 4-layer board (`make_6layer.py --rip`): locked via-free ETH_XO/XI routes kept, 499 connections left for Freerouting.
 - ADSB_Test Ethernet layout: RMII pull-ups R815/R814/R816/R805 (RXD1/RXD0/CRS_DV/MDIO) moved from the row under U801 to a row in the gap between the Ethernet and charger blocks, signal pad down, so the lines run one way from the chip towards the P4; R806 (PHY_RST) lower in the gap; R807 (33R REFCLKO series) right at pin 14; C802 (3V3_ETH), R804 (RXER strap) and TP802 below the RMII lines; C804/C806/C807/R801 placed by hand (PLACE synced). Ethernet re-routed; DRC no errors.
 - ADSB_Test Ethernet: TX pair polarity swapped at the MagJack too (J801.1 = ETH_TX_N, J801.2 = ETH_TX_P), so neither pair crosses over between U801 and J801. Schematic and gen_periph.py.
